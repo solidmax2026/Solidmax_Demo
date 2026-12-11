@@ -5,7 +5,7 @@ import os
 from datetime import date, timedelta
 
 st.set_page_config(
-    page_title="每日穿搭小贴士",
+    page_title="北京中学 - VIBE CODING - 每日穿搭小贴士",
     page_icon="👗",
     layout="wide"
 )
@@ -147,6 +147,12 @@ ios_css = """
         font-weight: 700;
         color: #5a4a7a;
     }
+    .footer-text{
+        text-align:center;
+        margin-top:40px;
+        color:#777;
+        font-size:14px;
+    }
 </style>
 """
 st.markdown(ios_css, unsafe_allow_html=True)
@@ -184,6 +190,10 @@ WEATHER_CODE_ZH = {
 
 FILE_PATH = "schedule.json"
 
+def get_weekday_cn(d: date):
+    wd = ["星期一","星期二","星期三","星期四","星期五","星期六","星期日"]
+    return wd[d.weekday()]
+
 def load_schedule():
     if os.path.exists(FILE_PATH):
         with open(FILE_PATH, "r", encoding="utf-8") as f:
@@ -202,9 +212,11 @@ if "show_schedule_list" not in st.session_state:
 def toggle_schedule_view():
     st.session_state["show_schedule_list"] = not st.session_state["show_schedule_list"]
 
-# 生成从今天起连续 7 天的日期（今天 + 未来 6 天）
+# 生成从今天起连续 7 天的日期
 today = date.today()
 date_options = [(today + timedelta(days=i)).strftime("%Y-%m-%d") for i in range(7)]
+today_str = today.strftime("%Y-%m-%d")
+week_cn = get_weekday_cn(today)
 
 def get_lat_lon(city_name):
     geo_url = "https://geocoding-api.open-meteo.com/v1/search"
@@ -393,10 +405,10 @@ def recommend_outfit(weather, schedule_text):
     return [tip1, tip2, tip3]
 
 
-st.markdown("""
+st.markdown(f"""
 <div class="ios-header">
     <h1>👗 每日穿搭小贴士</h1>
-    <p>根据天气、空气质量和日程，给你温柔的穿搭建议</p>
+    <p>📅 今日：{today_str} {week_cn}｜根据天气、空气质量和日程，给你温柔的穿搭建议</p>
 </div>
 """, unsafe_allow_html=True)
 
@@ -417,7 +429,6 @@ with col2:
 default_schedule = st.session_state.get("schedule_store", {}).get(date_str, "")
 schedule_input = st.text_input("💌 输入今日日程", value=default_schedule, placeholder="例：居家休息、商务会议、运动会、户外徒步")
 
-# 收拢两个按钮，中间留白
 btn_left, blank, btn_right = st.columns([2, 1, 2])
 with btn_left:
     if st.button("☁️ 保存日程"):
@@ -429,7 +440,6 @@ with blank:
 with btn_right:
     trigger = st.button("✨ 生成穿搭建议")
 
-# 结果区域放在按钮下方，空一行隔开
 result_container = st.container()
 
 if trigger:
@@ -515,3 +525,6 @@ if st.session_state.get("show_schedule_list"):
     else:
         st.write("还没有保存日程哦～")
     st.markdown("</div>", unsafe_allow_html=True)
+
+# 底部署名
+st.markdown('<div class="footer-text">北京中学高一（八）班 衡嘉格</div>', unsafe_allow_html=True)
